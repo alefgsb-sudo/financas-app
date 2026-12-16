@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum TipoTransacao {
+  receita
+  despesa
+}
+
+model Categoria {
+  id         Int         @id @default(autoincrement())
+  nome       String      @unique @db.VarChar(50)
+  transacoes Transacao[]
+
+  @@map("categorias")
+}
+
+model Transacao {
+  id          Int           @id @default(autoincrement())
+  descricao   String        @db.VarChar(100)
+  valor       Decimal       @db.Decimal(12, 2)
+  tipo        TipoTransacao
+  data        DateTime      @default(now()) @db.Date
+  categoriaId Int?          @map("categoria_id")
+  categoria   Categoria?    @relation(fields: [categoriaId], references: [id])
+
+  @@map("transacoes")
+}
