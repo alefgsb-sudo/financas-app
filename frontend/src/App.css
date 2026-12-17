@@ -1,0 +1,144 @@
+:root {
+  --verde: #1a8f4c;
+  --vermelho: #c0392b;
+  --borda: #e2e5ea;
+  --fundo: #f5f6f8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: var(--fundo);
+  color: #1f2430;
+}
+
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+h1 {
+  margin: 0 0 20px;
+}
+
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.card span {
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.card strong {
+  font-size: 1.25rem;
+}
+
+.receita {
+  color: var(--verde);
+}
+
+.despesa {
+  color: var(--vermelho);
+}
+
+.formulario {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  background: #fff;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 20px;
+}
+
+.formulario input,
+.formulario select,
+.formulario button {
+  padding: 10px;
+  font-size: 1rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+}
+
+.formulario button {
+  background: #2f5bea;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+}
+
+.formulario button:hover {
+  background: #2449c4;
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lista li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.info small {
+  color: #6b7280;
+}
+
+.lista button {
+  background: none;
+  border: none;
+  color: #9aa1ad;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.lista button:hover {
+  color: var(--vermelho);
+}
+
+.vazio {
+  text-align: center;
+  color: #6b7280;
+}
+
+@media (max-width: 520px) {
+  .resumo {
+    grid-template-columns: 1fr;
+  }
+}
