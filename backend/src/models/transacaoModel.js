@@ -10,43 +10,43 @@ function intervalo(mes) {
   };
 }
 
-function filtroDoMes(mes) {
-  return mes ? { data: intervalo(mes) } : {};
+function filtro(usuarioId, mes) {
+  return mes ? { usuarioId, data: intervalo(mes) } : { usuarioId };
 }
 
 module.exports = {
-  listar(mes) {
+  listar(usuarioId, mes) {
     return prisma.transacao.findMany({
-      where: filtroDoMes(mes),
+      where: filtro(usuarioId, mes),
       include,
       orderBy: [{ data: 'desc' }, { id: 'desc' }],
     });
   },
 
-  criar(dados) {
-    return prisma.transacao.create({ data: dados, include });
+  criar(usuarioId, dados) {
+    return prisma.transacao.create({ data: { ...dados, usuarioId }, include });
   },
 
-  atualizar(id, dados) {
-    return prisma.transacao.update({ where: { id }, data: dados, include });
+  atualizar(usuarioId, id, dados) {
+    return prisma.transacao.update({ where: { id, usuarioId }, data: dados, include });
   },
 
-  remover(id) {
-    return prisma.transacao.delete({ where: { id } });
+  remover(usuarioId, id) {
+    return prisma.transacao.delete({ where: { id, usuarioId } });
   },
 
-  somarPorTipo(mes) {
+  somarPorTipo(usuarioId, mes) {
     return prisma.transacao.groupBy({
       by: ['tipo'],
-      where: filtroDoMes(mes),
+      where: filtro(usuarioId, mes),
       _sum: { valor: true },
     });
   },
 
-  somarPorCategoria(mes) {
+  somarPorCategoria(usuarioId, mes) {
     return prisma.transacao.groupBy({
       by: ['categoriaId', 'tipo'],
-      where: filtroDoMes(mes),
+      where: filtro(usuarioId, mes),
       _sum: { valor: true },
     });
   },

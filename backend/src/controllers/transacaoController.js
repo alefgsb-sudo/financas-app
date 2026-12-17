@@ -3,7 +3,7 @@ const View = require('../views/transacaoView');
 
 exports.listar = async (req, res) => {
   try {
-    const transacoes = await Transacao.listar(req.mes);
+    const transacoes = await Transacao.listar(req.usuarioId, req.mes);
     res.json(View.formatarLista(transacoes));
   } catch (erro) {
     console.error(erro);
@@ -13,7 +13,7 @@ exports.listar = async (req, res) => {
 
 exports.criar = async (req, res) => {
   try {
-    const criada = await Transacao.criar(req.dados);
+    const criada = await Transacao.criar(req.usuarioId, req.dados);
     res.status(201).json(View.formatar(criada));
   } catch (erro) {
     if (erro.code === 'P2003') {
@@ -26,7 +26,7 @@ exports.criar = async (req, res) => {
 
 exports.atualizar = async (req, res) => {
   try {
-    const atualizada = await Transacao.atualizar(req.id, req.dados);
+    const atualizada = await Transacao.atualizar(req.usuarioId, req.id, req.dados);
     res.json(View.formatar(atualizada));
   } catch (erro) {
     if (erro.code === 'P2025') {
@@ -42,7 +42,7 @@ exports.atualizar = async (req, res) => {
 
 exports.remover = async (req, res) => {
   try {
-    await Transacao.remover(req.id);
+    await Transacao.remover(req.usuarioId, req.id);
     res.status(204).send();
   } catch (erro) {
     if (erro.code === 'P2025') {

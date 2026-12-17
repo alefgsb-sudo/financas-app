@@ -10,8 +10,8 @@ exports.mensal = async (req, res) => {
     const mes = req.mes ?? mesAtual();
 
     const [porTipo, porCategoria, categorias] = await Promise.all([
-      Transacao.somarPorTipo(mes),
-      Transacao.somarPorCategoria(mes),
+      Transacao.somarPorTipo(req.usuarioId, mes),
+      Transacao.somarPorCategoria(req.usuarioId, mes),
       Categoria.listar(),
     ]);
 
