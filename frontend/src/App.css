@@ -142,3 +142,25 @@ h1 {
     grid-template-columns: 1fr;
   }
 }
+
+.barra-mes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.barra-mes input {
+  padding: 8px 10px;
+  font-size: 1rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+}
+
+.erro {
+  background: #fdecea;
+  color: var(--vermelho);
+  border: 1px solid #f5c6c2;
+  border-radius: 8px;
+  padding: 10px 14px;
+}

@@ -1,52 +1,97 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Resumo from './components/Resumo';
 import FormularioTransacao from './components/FormularioTransacao';
 import ListaTransacoes from './components/ListaTransacoes';
+import {
+  listarCategorias,
+  listarTransacoes,
+  obterResumo,
+  criarTransacao,
+  removerTransacao,
+} from './services/api';
 
-const categoriasExemplo = [
-  { id: 1, nome: 'Salário' },
-  { id: 2, nome: 'Alimentação' },
-  { id: 3, nome: 'Transporte' },
-  { id: 4, nome: 'Lazer' },
-];
-
-const transacoesExemplo = [
-  { id: 1, descricao: 'Salário', valor: 3000, tipo: 'receita', data: '2026-12-05', categoria: 'Salário' },
-  { id: 2, descricao: 'Mercado', valor: 250, tipo: 'despesa', data: '2026-12-08', categoria: 'Alimentação' },
-];
+const mesAtual = () => new Date().toLocaleDateString('en-CA').slice(0, 7);
 
 export default function App() {
-  const [categorias] = useState(categoriasExemplo);
-  const [transacoes, setTransacoes] = useState(transacoesExemplo);
+  const [mes, setMes] = useState(mesAtual());
+  const [categorias, setCategorias] = useState([]);
+  const [transacoes, setTransacoes] = useState([]);
+  const [resumo, setResumo] = useState({ receitas: 0, despesas: 0, saldo: 0 });
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState('');
 
-  function adicionar(dados) {
-    const categoria = categorias.find((c) => c.id === dados.categoriaId);
-    const nova = {
-      ...dados,
-      id: Date.now(),
-      categoria: categoria ? categoria.nome : null,
-    };
-    setTransacoes([nova, ...transacoes]);
+  const carregar = useCallback(async () => {
+    try {
+      const [lista, dadosResumo] = await Promise.all([
+        listarTransacoes(mes),
+        obterResumo(mes),
+      ]);
+      setTransacoes(lista);
+      setResumo(dadosResumo);
+      setErro('');
+    } catch (e) {
+      setErro(e.message === 'Failed to fetch'
+        ? 'Não foi possível conectar à API. Ela está rodando?'
+        : e.message);
+    } finally {
+      setCarregando(false);
+    }
+  }, [mes]);
+
+  useEffect(() => {
+    listarCategorias().then(setCategorias).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    carregar();
+  }, [carregar]);
+
+  async function adicionar(dados) {
+    try {
+      await criarTransacao(dados);
+      await carregar();
+    } catch (e) {
+      setErro(e.message);
+    }
   }
 
-  function remover(id) {
-    setTransacoes(transacoes.filter((t) => t.id !== id));
+  async function remover(id) {
+    try {
+      await removerTransacao(id);
+      await carregar();
+    } catch (e) {
+      setErro(e.message);
+    }
   }
-
-  const receitas = transacoes
-    .filter((t) => t.tipo === 'receita')
-    .reduce((soma, t) => soma + t.valor, 0);
-
-  const despesas = transacoes
-    .filter((t) => t.tipo === 'despesa')
-    .reduce((soma, t) => soma + t.valor, 0);
 
   return (
     <main className="container">
       <h1>Minhas Finanças</h1>
-      <Resumo receitas={receitas} despesas={despesas} saldo={receitas - despesas} />
+
+      <div className="barra-mes">
+        <label htmlFor="mes">Mês</label>
+        <input
+          id="mes"
+          type="month"
+          value={mes}
+          onChange={(e) => e.target.value && setMes(e.target.value)}
+        />
+      </div>
+
+      {erro && <p className="erro">{erro}</p>}
+
+      <Resumo
+        receitas={resumo.receitas}
+        despesas={resumo.despesas}
+        saldo={resumo.saldo}
+      />
       <FormularioTransacao categorias={categorias} onAdicionar={adicionar} />
-      <ListaTransacoes transacoes={transacoes} onRemover={remover} />
+
+      {carregando ? (
+        <p className="vazio">Carregando...</p>
+      ) : (
+        <ListaTransacoes transacoes={transacoes} onRemover={remover} />
+      )}
     </main>
   );
 }
